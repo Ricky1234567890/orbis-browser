@@ -42,8 +42,8 @@ sce_sys/param.sfo: Makefile
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
-sce_sys/icon0.png: tools/make_icon.py
-	python3 tools/make_icon.py
+sce_sys/icon0.png:
+	@test -s $@ || (echo 'Missing sce_sys/icon0.png; GitHub Actions must generate it before the container build.' && exit 1)
 
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
 	$(TOOLCHAIN)/bin/$(CDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
