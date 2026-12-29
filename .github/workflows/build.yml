@@ -15,7 +15,7 @@ jobs:
       - name: Build with the official OpenOrbis toolchain container
         run: |
           docker pull openorbisofficial/toolchain:latest
-          docker run --rm \
+          docker run --rm --user 0:0 \
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
             openorbisofficial/toolchain:latest make
