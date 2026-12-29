@@ -37,6 +37,12 @@ jobs:
           test -x .oo-tools/bin/linux/PkgTool.Core
           ls -l .oo-tools/bin/linux
 
+      - name: Generate package icon on GitHub runner
+        run: |
+          python3 tools/make_icon.py
+          file sce_sys/icon0.png
+          test -s sce_sys/icon0.png
+
       - name: Build with the official OpenOrbis toolchain container
         run: |
           docker pull openorbisofficial/toolchain:latest
