@@ -12,17 +12,20 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Set up Go for create-fself
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.17'
+
       - name: Download Linux packaging utilities
         run: |
           set -euo pipefail
           mkdir -p .oo-tools/bin/linux
 
-          curl -fsSL https://github.com/OpenOrbis/create-fself/releases/download/v1.3/binaries.tar.gz -o /tmp/create-fself.tar.gz
-          mkdir -p /tmp/create-fself
-          tar -xzf /tmp/create-fself.tar.gz -C /tmp/create-fself
-          FSELF_BIN="$(find /tmp/create-fself -type f -name create-fself -print -quit)"
-          test -n "$FSELF_BIN"
-          install -m 755 "$FSELF_BIN" .oo-tools/bin/linux/create-fself
+          git clone --depth 1 --branch v1.3 https://github.com/OpenOrbis/create-fself.git /tmp/create-fself-src
+          cd /tmp/create-fself-src/cmd/create-fself
+          go build -o "$GITHUB_WORKSPACE/.oo-tools/bin/linux/create-fself" -modfile=go-linux.mod
+          cd "$GITHUB_WORKSPACE"
 
           curl -fsSL https://github.com/OpenOrbis/create-gp4/releases/download/v1.0/binaries.tar.gz -o /tmp/create-gp4.tar.gz
           mkdir -p /tmp/create-gp4
