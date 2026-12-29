@@ -62,6 +62,9 @@ jobs:
         env:
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
         run: |
+          curl -fsSL https://security.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb -o /tmp/libssl1.1.deb
+          sudo dpkg -i /tmp/libssl1.1.deb
+          sudo ldconfig
           make package OO_TOOLS=.oo-tools/bin/linux OO_PS4_TOOLCHAIN=.oo-sdk
 
       - name: Upload build outputs
