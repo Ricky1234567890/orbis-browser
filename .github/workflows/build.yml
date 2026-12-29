@@ -12,13 +12,40 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Download missing OpenOrbis packaging utilities
+        run: |
+          set -euo pipefail
+          mkdir -p .oo-tools/bin/linux
+
+          curl -fsSL https://github.com/OpenOrbis/create-fself/releases/download/v1.3/binaries.tar.gz -o /tmp/create-fself.tar.gz
+          mkdir -p /tmp/create-fself
+          tar -xzf /tmp/create-fself.tar.gz -C /tmp/create-fself
+          find /tmp/create-fself -type f -name create-fself -exec install -m 755 {} .oo-tools/bin/linux/create-fself \;
+
+          curl -fsSL https://github.com/OpenOrbis/create-gp4/releases/download/v1.0/binaries.tar.gz -o /tmp/create-gp4.tar.gz
+          mkdir -p /tmp/create-gp4
+          tar -xzf /tmp/create-gp4.tar.gz -C /tmp/create-gp4
+          find /tmp/create-gp4 -type f -name create-gp4 -exec install -m 755 {} .oo-tools/bin/linux/create-gp4 \;
+
+          curl -fsSL https://github.com/maxton/LibOrbisPkg/releases/download/0.2.231/PkgTool.Core-linux-x64-0.2.231.zip -o /tmp/pkgtool.zip
+          mkdir -p /tmp/pkgtool
+          unzip -o /tmp/pkgtool.zip -d /tmp/pkgtool
+          find /tmp/pkgtool -type f -name PkgTool.Core -exec install -m 755 {} .oo-tools/bin/linux/PkgTool.Core \;
+
+          test -x .oo-tools/bin/linux/create-fself
+          test -x .oo-tools/bin/linux/create-gp4
+          test -x .oo-tools/bin/linux/PkgTool.Core
+          ls -l .oo-tools/bin/linux
+
       - name: Build with the official OpenOrbis toolchain container
         run: |
           docker pull openorbisofficial/toolchain:latest
           docker run --rm --user 0:0 \
             -v "${{ github.workspace }}:/workspace" \
+            -v "${{ github.workspace }}/.oo-tools/bin/linux:/tmp/oo-tools:ro" \
             -w /workspace \
-            openorbisofficial/toolchain:latest make
+            openorbisofficial/toolchain:latest \
+            bash -lc 'cp /tmp/oo-tools/* /lib/OpenOrbisSDK/bin/linux/ && make'
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
