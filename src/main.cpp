@@ -86,6 +86,7 @@ int main() {
 
     for (;;) {
         if (padReady) {
+            pad->Poll();
             if (pad->DpadUpPressed()) focus = (focus + 2) % 3;
             if (pad->DpadDownPressed()) focus = (focus + 1) % 3;
             if (pad->XPressed()) {
