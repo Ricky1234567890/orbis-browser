@@ -12,14 +12,19 @@ bool Controller::Init(int userID) {
     return padHandle>=0;
 }
 
-bool Controller::pressed(uint32_t mask) {
-    if(padHandle<0) return false;
+void Controller::Poll() {
+    if(padHandle<0) return;
     data={};
-    if(scePadReadState(padHandle,&data)!=0 || !data.connected) return false;
-    return (data.buttons & mask)!=0;
+    if(scePadReadState(padHandle,&data)!=0 || !data.connected) {
+        previousButtons=0;
+        pressedButtons=0;
+        return;
+    }
+    pressedButtons=data.buttons & ~previousButtons;
+    previousButtons=data.buttons;
 }
-bool Controller::DpadUpPressed(){return pressed(ORBIS_PAD_BUTTON_UP);}
-bool Controller::DpadDownPressed(){return pressed(ORBIS_PAD_BUTTON_DOWN);}
-bool Controller::XPressed(){return pressed(ORBIS_PAD_BUTTON_CROSS);}
-bool Controller::CirclePressed(){return pressed(ORBIS_PAD_BUTTON_CIRCLE);}
-bool Controller::StartPressed(){return pressed(ORBIS_PAD_BUTTON_OPTIONS);}
+bool Controller::DpadUpPressed() const {return (pressedButtons&ORBIS_PAD_BUTTON_UP)!=0;}
+bool Controller::DpadDownPressed() const {return (pressedButtons&ORBIS_PAD_BUTTON_DOWN)!=0;}
+bool Controller::XPressed() const {return (pressedButtons&ORBIS_PAD_BUTTON_CROSS)!=0;}
+bool Controller::CirclePressed() const {return (pressedButtons&ORBIS_PAD_BUTTON_CIRCLE)!=0;}
+bool Controller::StartPressed() const {return (pressedButtons&ORBIS_PAD_BUTTON_OPTIONS)!=0;}
