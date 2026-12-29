@@ -65,7 +65,7 @@ jobs:
           curl -fsSL https://security.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb -o /tmp/libssl1.1.deb
           sudo dpkg -i /tmp/libssl1.1.deb
           sudo ldconfig
-          make package OO_TOOLS=.oo-tools/bin/linux OO_PS4_TOOLCHAIN=.oo-sdk
+          make package CPPFILES=src/boot_test.cpp LIBS='-lc -lkernel -lc++' OO_TOOLS=.oo-tools/bin/linux OO_PS4_TOOLCHAIN=.oo-sdk
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v4
