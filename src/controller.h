@@ -5,14 +5,16 @@
 class Controller {
     int padHandle;
     OrbisPadData data;
-    bool pressed(uint32_t mask);
+    uint32_t previousButtons;
+    uint32_t pressedButtons;
 public:
-    Controller():padHandle(-1) {}
+    Controller():padHandle(-1),previousButtons(0),pressedButtons(0) {}
     bool Init(int userID);
-    bool DpadUpPressed();
-    bool DpadDownPressed();
-    bool XPressed();
-    bool CirclePressed();
-    bool StartPressed();
+    void Poll();
+    bool DpadUpPressed() const;
+    bool DpadDownPressed() const;
+    bool XPressed() const;
+    bool CirclePressed() const;
+    bool StartPressed() const;
 };
 #endif
