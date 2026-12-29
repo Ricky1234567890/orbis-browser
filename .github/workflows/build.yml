@@ -20,12 +20,16 @@ jobs:
           curl -fsSL https://github.com/OpenOrbis/create-fself/releases/download/v1.3/binaries.tar.gz -o /tmp/create-fself.tar.gz
           mkdir -p /tmp/create-fself
           tar -xzf /tmp/create-fself.tar.gz -C /tmp/create-fself
-          install -m 755 /tmp/create-fself/create-fself .oo-tools/bin/linux/create-fself
+          FSELF_BIN="$(find /tmp/create-fself -type f -name create-fself -print -quit)"
+          test -n "$FSELF_BIN"
+          install -m 755 "$FSELF_BIN" .oo-tools/bin/linux/create-fself
 
           curl -fsSL https://github.com/OpenOrbis/create-gp4/releases/download/v1.0/binaries.tar.gz -o /tmp/create-gp4.tar.gz
           mkdir -p /tmp/create-gp4
           tar -xzf /tmp/create-gp4.tar.gz -C /tmp/create-gp4
-          install -m 755 /tmp/create-gp4/create-gp4 .oo-tools/bin/linux/create-gp4
+          GP4_BIN="$(find /tmp/create-gp4 -type f -name create-gp4 -print -quit)"
+          test -n "$GP4_BIN"
+          install -m 755 "$GP4_BIN" .oo-tools/bin/linux/create-gp4
 
           curl -fsSL https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip -o /tmp/pkgtool.zip
           mkdir -p /tmp/pkgtool
