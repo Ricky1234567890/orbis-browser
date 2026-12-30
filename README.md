@@ -19,9 +19,15 @@ This repository is moving from the earlier native UI-only prototype to a browser
 
 The technical reference is [OrbisWeb](https://github.com/iHaiDeeZ/OrbisWeb), which uses WPE WebKit 2.54.2 on PS4. Its upstream README reports testing on a PS4 Pro firmware 14.00 and an original PS4 firmware 13.52. Firmware 11.00 is not listed as tested, so compatibility must be verified on the target console.
 
+## First compatibility test
+
+Before attempting a large source build, test the official upstream [OrbisWeb v1.10 release](https://github.com/iHaiDeeZ/OrbisWeb/releases/tag/v1.10) on firmware 11.00. The published package is 660,471,808 bytes; its SHA-256 is documented in [docs/WPE_PORT_PLAN.md](docs/WPE_PORT_PLAN.md).
+
+This is an upstream package used only as a compatibility baseline, not a custom build from this repository. Upstream reports testing on firmware 14.00 (PS4 Pro) and 13.52 (original PS4), not 11.00.
+
 ## Build reality
 
-The published OrbisWeb build guide requires a PS4 toolchain, a large dependency stack, Mesa and WPE WebKit. This is not a small OpenOrbis-only GitHub Actions build. First reproduce a pinned upstream build in a suitable Linux environment; only then consider a minimal app shell and feature trimming.
+If the official package fails on firmware 11.00, the published build guide requires WSL Ubuntu, ps4-kit, a PS4 toolchain, 23 dependency builds, Mesa and WPE WebKit. This is not a small OpenOrbis-only GitHub Actions build. No paid cloud runner or VM will be provisioned without explicit approval.
 
 ## Milestones
 
