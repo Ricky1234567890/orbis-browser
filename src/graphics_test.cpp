@@ -12,6 +12,7 @@ static bool keyboardOpen=false;
 static int keyFocus=0;
 static char address[64]={0};
 static int addressLen=0;
+static bool uppercase=true;
 
 struct Glyph { char c; uint8_t r[7]; };
 static const Glyph font[] = {
@@ -24,6 +25,15 @@ static const Glyph font[] = {
  {'R',{30,17,17,30,20,18,17}}, {'S',{15,16,16,14,1,1,30}}, {'T',{31,4,4,4,4,4,4}},
  {'U',{17,17,17,17,17,17,14}}, {'V',{17,17,17,17,17,10,4}}, {'W',{17,17,17,21,21,21,10}},
  {'X',{17,17,10,4,10,17,17}}, {'Y',{17,17,10,4,4,4,4}}, {'Z',{31,1,2,4,8,16,31}},
+ {'a',{0,0,14,1,15,17,15}}, {'b',{16,16,30,17,17,17,30}},
+ {'c',{0,0,14,16,16,17,14}}, {'d',{1,1,15,17,17,17,15}}, {'e',{0,0,14,17,31,16,14}},
+ {'f',{6,9,8,28,8,8,8}}, {'g',{0,15,17,17,15,1,14}}, {'h',{16,16,30,17,17,17,17}},
+ {'i',{4,0,12,4,4,4,14}}, {'j',{2,0,6,2,2,18,12}}, {'k',{16,16,18,20,24,20,18}},
+ {'l',{12,4,4,4,4,4,14}}, {'m',{0,0,26,21,21,21,21}}, {'n',{0,0,30,17,17,17,17}},
+ {'o',{0,0,14,17,17,17,14}}, {'p',{0,30,17,17,30,16,16}}, {'q',{0,15,17,17,15,1,1}},
+ {'r',{0,0,22,25,16,16,16}}, {'s',{0,0,15,16,14,1,30}}, {'t',{8,8,28,8,8,9,6}},
+ {'u',{0,0,17,17,17,19,13}}, {'v',{0,0,17,17,17,10,4}}, {'w',{0,0,17,17,21,21,10}},
+ {'x',{0,0,17,10,4,10,17}}, {'y',{0,17,17,17,15,1,14}}, {'z',{0,0,31,2,4,8,31}},
  {'0',{14,17,19,21,25,17,14}}, {'1',{4,12,4,4,4,4,14}}, {'2',{14,17,1,2,4,8,31}},
  {'3',{30,1,1,14,1,1,30}}, {'4',{2,6,10,18,31,2,2}}, {'5',{31,16,16,30,1,1,30}},
  {'6',{14,16,16,30,17,17,14}}, {'7',{31,1,2,4,8,8,8}}, {'8',{14,17,17,14,17,17,14}},
@@ -32,7 +42,6 @@ static const Glyph font[] = {
 };
 static void rect(Scene2D& s,int x,int y,int w,int h,Color c){s.DrawRectangle(x,y,w,h,c);}
 static const Glyph* findGlyph(char c){
-    if(c>='a'&&c<='z') c=char(c-'a'+'A');
     for(const auto& g:font) if(g.c==c) return &g;
     return &font[0];
 }
@@ -109,13 +118,13 @@ static void drawKeyboard(Scene2D& s){
         if(keyRows[row][col]==' ') label[0]='_';
         text(s,x+58,y+22,label,3,WHITE);
     }
-    const char* actions[4]={"BACKSPACE","SPACE","CLEAR","DONE"};
-    for(int i=0;i<4;i++){
-        int id=40+i,x=160+i*405,y=760;
+    const char* actions[5]={uppercase?"SHIFT:UPPER":"SHIFT:LOWER","BACKSPACE","SPACE","CLEAR","DONE"};
+    for(int i=0;i<5;i++){
+        int id=40+i,x=150+i*330,y=760;
         bool active=(keyFocus==id);
-        rect(s,x,y,370,72,active?Color{30,91,126}:PANEL2);
-        rect(s,x,y,370,active?5:2,active?CYAN:EDGE);
-        text(s,x+18,y+25,actions[i],3,WHITE);
+        rect(s,x,y,300,72,active?Color{30,91,126}:PANEL2);
+        rect(s,x,y,300,active?5:2,active?CYAN:EDGE);
+        text(s,x+12,y+25,actions[i],2,WHITE);
     }
     text(s,160,862,"O: CLOSE KEYBOARD",2,MUTED);
 }
@@ -139,18 +148,19 @@ int main(){
                 uint32_t now=data.buttons;
                 uint32_t pressed=now & ~previous;
                 if(keyboardOpen){
-                    if(pressed & ORBIS_PAD_BUTTON_RIGHT) keyFocus=(keyFocus+1)%44;
-                    if(pressed & ORBIS_PAD_BUTTON_LEFT) keyFocus=(keyFocus+43)%44;
-                    if(pressed & ORBIS_PAD_BUTTON_DOWN) keyFocus=(keyFocus<40)?((keyFocus+10<40)?keyFocus+10:40+(keyFocus%4)):keyFocus;
-                    if(pressed & ORBIS_PAD_BUTTON_UP) keyFocus=(keyFocus>=40)?(keyFocus-40+30):((keyFocus>=10)?keyFocus-10:keyFocus+30);
+                    if(pressed & ORBIS_PAD_BUTTON_RIGHT) keyFocus=(keyFocus+1)%45;
+                    if(pressed & ORBIS_PAD_BUTTON_LEFT) keyFocus=(keyFocus+44)%45;
+                    if(pressed & ORBIS_PAD_BUTTON_DOWN) keyFocus=(keyFocus<40)?((keyFocus+10<40)?keyFocus+10:40+(keyFocus%5)):keyFocus;
+                    if(pressed & ORBIS_PAD_BUTTON_UP) keyFocus=(keyFocus>=40)?(30+(keyFocus-40)*2):((keyFocus>=10)?keyFocus-10:keyFocus+30);
                     if(pressed & ORBIS_PAD_BUTTON_CROSS){
                         if(keyFocus<40){
                             char ch=keyRows[keyFocus/10][keyFocus%10];
-                            if(ch!=' ' && addressLen<62){address[addressLen++]=ch;address[addressLen]=0;}
-                        }else if(keyFocus==40 && addressLen>0){address[--addressLen]=0;}
-                        else if(keyFocus==41 && addressLen<94){address[addressLen++]=' ';address[addressLen]=0;}
-                        else if(keyFocus==42){addressLen=0;address[0]=0;}
-                        else if(keyFocus==43){keyboardOpen=false;selected=3;}
+                            if(ch!=' ' && addressLen<62){if(ch>='A'&&ch<='Z'&&!uppercase) ch=char(ch-'A'+'a');address[addressLen++]=ch;address[addressLen]=0;}
+                        }else if(keyFocus==40){uppercase=!uppercase;}
+                        else if(keyFocus==41 && addressLen>0){address[--addressLen]=0;}
+                        else if(keyFocus==42 && addressLen<62){address[addressLen++]=' ';address[addressLen]=0;}
+                        else if(keyFocus==43){addressLen=0;address[0]=0;}
+                        else if(keyFocus==44){keyboardOpen=false;selected=3;}
                     }
                     if(pressed & ORBIS_PAD_BUTTON_CIRCLE) keyboardOpen=false;
                 }else{
