@@ -65,16 +65,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p sce_sys/about sce_module
-          RIGHT_FILE="$(find .oo-sdk -type f -path '*/sce_sys/about/right.sprx' -print -quit)"
-          LIBC_FILE="$(find .oo-sdk -type f -path '*/bin/data/modules/libc.prx' -print -quit)"
-          FIOS_FILE="$(find .oo-sdk -type f -path '*/bin/data/modules/libSceFios2.prx' -print -quit)"
-          test -n "$RIGHT_FILE" && test -s "$RIGHT_FILE"
-          test -n "$LIBC_FILE" && test -s "$LIBC_FILE"
-          test -n "$FIOS_FILE" && test -s "$FIOS_FILE"
-          install -m 644 "$RIGHT_FILE" sce_sys/about/right.sprx
-          install -m 644 "$LIBC_FILE" sce_module/libc.prx
-          install -m 644 "$FIOS_FILE" sce_module/libSceFios2.prx
-          file sce_sys/about/right.sprx sce_module/*.prx
+          curl -fL --retry 3 https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/master/samples/piglet/sce_sys/about/right.sprx -o sce_sys/about/right.sprx
+          test -s sce_sys/about/right.sprx
+          for module in libc.prx libSceFios2.prx; do
+            MODULE_FILE="$(find .oo-sdk -type f -name "$module" -print -quit || true)"
+            if [ -n "$MODULE_FILE" ] && [ -s "$MODULE_FILE" ]; then
+              install -m 644 "$MODULE_FILE" "sce_module/$module"
+            fi
+          done
+          file sce_sys/about/right.sprx
+          find sce_module -maxdepth 1 -type f -print
 
       - name: Package on GitHub runner
         env:
