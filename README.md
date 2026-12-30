@@ -1,34 +1,37 @@
-# ORBIS BROWSER — Native UI starter
+# ORBIS BROWSER — WPE WebKit rebuild
 
-Status: **prototype shell only**. This is not yet a functional web browser and does not contain a web-rendering engine.
+This repository is moving from the earlier native UI-only prototype to a browser based on **WPE WebKit**.
 
-Target: PS4 homebrew development with the OpenOrbis toolchain. Intended build route: GitHub Actions using the OpenOrbis toolchain action.
+## Target
 
-## What this starter contains
-- SDL2-based native application entry point
-- 16:9 dark interface layout prototype
-- Basic controller/keyboard navigation between Home, Bookmarks, and History panels
-- GitHub Actions workflow to attempt a homebrew build and publish build outputs
+- PS4 jailbreak / GoldHEN
+- Firmware target: 11.00 (not yet verified)
+- One browser tab initially
+- Open user-entered websites
+- HTML, CSS and JavaScript through WPE WebKit
+- HTML5 video and audio, with audible output
+- DualShock 4 navigation
+- Minimal UI; no extensions, torrents, file manager or multi-tab support in the first milestone
 
-## Important limitations
-- A real browser needs a compatible HTML/CSS/JavaScript engine and networking integration. Neither is included here.
-- A successful CI build only proves that the starter compiles and packages; it does not prove it runs on every console/firmware.
-- Firmware 11.00 compatibility must be tested on the user's own supported development setup.
-- This project does not include console exploits, security bypasses, or firmware modifications.
+## Status
 
-## Build
-Push the repository to GitHub. The workflow at `.github/workflows/build.yml` runs on push or manual dispatch. It uses OpenOrbis' documented toolchain action and uploads generated `.pkg`/`eboot.bin` files as workflow artifacts.
+**There is no working WebKit build or installable PKG in this repository yet.** The previous native UI prototype and its OpenOrbis build workflow have been retired from the active branch.
 
-If the action or package step fails, inspect the Actions log before changing toolchain versions or build flags.
+The technical reference is [OrbisWeb](https://github.com/iHaiDeeZ/OrbisWeb), which uses WPE WebKit 2.54.2 on PS4. Its upstream README reports testing on a PS4 Pro firmware 14.00 and an original PS4 firmware 13.52. Firmware 11.00 is not listed as tested, so compatibility must be verified on the target console.
 
-## Controls in the prototype
-- D-pad / arrow keys: move between navigation items
-- Cross / Enter: select
-- Circle / Escape: return to Home
-- Options / Backspace: toggle the side panel
+## Build reality
 
-## Next milestones
-1. Confirm the starter builds.
-2. Add readable UI text and settings persistence.
-3. Evaluate a browser engine that can legally and technically be ported to this target.
-4. Integrate networking and page rendering only after the engine feasibility review.
+The published OrbisWeb build guide requires a PS4 toolchain, a large dependency stack, Mesa and WPE WebKit. This is not a small OpenOrbis-only GitHub Actions build. First reproduce a pinned upstream build in a suitable Linux environment; only then consider a minimal app shell and feature trimming.
+
+## Milestones
+
+1. Verify upstream source, pinned revisions and license obligations.
+2. Reproduce the upstream build in an adequately sized Linux environment.
+3. Produce and inspect a baseline package.
+4. Test installation and startup on PS4 firmware 11.00.
+5. Implement the minimal one-tab interface only after the baseline boots.
+6. Test HTTPS navigation, HTML5 video and audible audio on the actual console.
+
+## License
+
+No OrbisWeb source is copied into this repository at this stage. Any future reuse or port must preserve the upstream GPL-2.0-or-later obligations and all third-party notices and licenses.
