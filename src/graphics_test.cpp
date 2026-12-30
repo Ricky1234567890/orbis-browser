@@ -167,7 +167,8 @@ int main(){
                 previous=now;
             }
         }
-        drawHome(scene,padReady);\n        if(keyboardOpen) drawKeyboard(scene);
+        drawHome(scene,padReady);
+        if(keyboardOpen) drawKeyboard(scene);
         scene.SubmitFlip(frame); scene.FrameWait(frame); scene.FrameBufferSwap(); ++frame;
         sceKernelUsleep(16000);
     }
