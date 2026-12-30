@@ -42,11 +42,13 @@ static void drawHome(Scene2D& s,bool padReady) {
     }
     rect(s,0,1018,1920,62,Color{17,25,39});
     rect(s,52,1044,12,12,padReady?Color{70,205,135}:Color{220,160,65});
-    rect(s,80,1047,300,7,MUTED); rect(s,1740,1047,128,7,MUTED);
-    // A visible selection marker and temporary activation indicator.
-    rect(s,selected==3?270:selected==4?1610:selected==5?1734:selected==6?104:selected==7?330:selected>=8?52+(selected-8)*366:52,
-        selected==3||selected<=5?177:selected<=7?504:861, 70, 4, CYAN);
-    if(activated>=0){rect(s,1450,970,350,8,CYAN);}
+    rect(s,80,1047,300,7,MUTED);
+    // Thirteen focus markers make D-pad movement visible even without text.
+    for(int i=0;i<13;i++){
+        rect(s,500+i*62,1038,42,18,selected==i?CYAN:EDGE);
+        if(activated==i) rect(s,500+i*62,1060,42,4,WHITE);
+    }
+    rect(s,1740,1047,128,7,MUTED);
 }
 int main(){
     setvbuf(stdout,nullptr,_IONBF,0);
