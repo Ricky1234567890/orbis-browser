@@ -10,7 +10,7 @@ static int selected=3;
 static int activated=-1;
 static bool keyboardOpen=false;
 static int keyFocus=0;
-static char address[96]={0};
+static char address[64]={0};
 static int addressLen=0;
 
 struct Glyph { char c; uint8_t r[7]; };
@@ -146,7 +146,7 @@ static void drawKeyboard(Scene2D& s){
                     if(pressed & ORBIS_PAD_BUTTON_CROSS){
                         if(keyFocus<40){
                             char ch=keyRows[keyFocus/10][keyFocus%10];
-                            if(ch!=' ' && addressLen<94){address[addressLen++]=ch;address[addressLen]=0;}
+                            if(ch!=' ' && addressLen<62){address[addressLen++]=ch;address[addressLen]=0;}
                         }else if(keyFocus==40 && addressLen>0){address[--addressLen]=0;}
                         else if(keyFocus==41 && addressLen<94){address[addressLen++]=' ';address[addressLen]=0;}
                         else if(keyFocus==42){addressLen=0;address[0]=0;}
