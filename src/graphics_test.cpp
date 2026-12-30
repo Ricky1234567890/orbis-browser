@@ -13,6 +13,7 @@ static int keyFocus=0;
 static char address[64]={0};
 static int addressLen=0;
 static bool uppercase=true;
+static bool addressSubmitted=false;
 
 struct Glyph { char c; uint8_t r[7]; };
 static const Glyph font[] = {
@@ -81,7 +82,7 @@ static void drawHome(Scene2D& s,bool padReady){
     rect(s,52,274,1816,260,PANEL); rect(s,52,274,8,260,CYAN);
     text(s,104,320,"WELCOME TO ORBIS BROWSER",5,WHITE);
     text(s,104,374,"A SIMPLE HOME SCREEN FOR YOUR PS4",3,MUTED);
-    text(s,104,406,"WEB ENGINE IS NOT CONNECTED YET",3,MUTED);
+    text(s,104,406,addressSubmitted?"ADDRESS SAVED - WEB ENGINE NOT CONNECTED":"WEB ENGINE IS NOT CONNECTED YET",3,MUTED);
     button(s,104,446,210,52,6,"GET STARTED"); button(s,330,446,170,52,7,"SETTINGS");
 
     rect(s,52,568,1816,3,EDGE); text(s,52,602,"FAVORITES",4,WHITE);
@@ -118,7 +119,7 @@ static void drawKeyboard(Scene2D& s){
         if(keyRows[row][col]==' ') label[0]='_';
         text(s,x+58,y+22,label,3,WHITE);
     }
-    const char* actions[5]={uppercase?"SHIFT:UPPER":"SHIFT:LOWER","BACKSPACE","SPACE","CLEAR","DONE"};
+    const char* actions[5]={uppercase?"SHIFT:UPPER":"SHIFT:LOWER","BACKSPACE","SPACE","CLEAR","GO"};
     for(int i=0;i<5;i++){
         int id=40+i,x=150+i*330,y=760;
         bool active=(keyFocus==id);
@@ -160,7 +161,7 @@ int main(){
                         else if(keyFocus==41 && addressLen>0){address[--addressLen]=0;}
                         else if(keyFocus==42 && addressLen<62){address[addressLen++]=' ';address[addressLen]=0;}
                         else if(keyFocus==43){addressLen=0;address[0]=0;}
-                        else if(keyFocus==44){keyboardOpen=false;selected=3;}
+                        else if(keyFocus==44){addressSubmitted=(addressLen>0);keyboardOpen=false;selected=3;}
                     }
                     if(pressed & ORBIS_PAD_BUTTON_CIRCLE) keyboardOpen=false;
                 }else{
