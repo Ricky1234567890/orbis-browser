@@ -119,7 +119,7 @@ static void drawKeyboard(Scene2D& s){
     }
     text(s,160,862,"O: CLOSE KEYBOARD",2,MUTED);
 }
-\nint main(){
+int main(){
     setvbuf(stdout,nullptr,_IONBF,0);
     Scene2D scene(1920,1080,4);
     if(!scene.Init(0xC000000,2)){for(;;)sceKernelUsleep(1000000);}
