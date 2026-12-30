@@ -8,6 +8,10 @@ static const Color BG{13,18,29}, PANEL{24,34,50}, PANEL2{31,44,64};
 static const Color EDGE{48,68,92}, CYAN{65,190,245}, WHITE{230,238,247}, MUTED{145,164,186};
 static int selected=3;
 static int activated=-1;
+static bool keyboardOpen=false;
+static int keyFocus=0;
+static char address[96]={0};
+static int addressLen=0;
 
 struct Glyph { char c; uint8_t r[7]; };
 static const Glyph font[] = {
@@ -56,7 +60,9 @@ static void drawHome(Scene2D& s,bool padReady){
 
     button(s,52,118,58,54,0,"B"); button(s,120,118,58,54,1,"L"); button(s,188,118,58,54,2,"R");
     rect(s,270,118,1325,54,selected==3?Color{36,61,82}:PANEL);
-    rect(s,292,143,14,14,CYAN); text(s,324,136,"ENTER URL OR SEARCH",3,MUTED);
+    rect(s,292,143,14,14,CYAN);
+    if(addressLen==0) text(s,324,136,"ENTER URL OR SEARCH",3,MUTED);
+    else text(s,324,136,address,3,WHITE);
     button(s,1610,118,110,54,4,"BOOKMARKS"); button(s,1734,118,134,54,5,"MENU");
 
     rect(s,52,194,1816,48,Color{18,27,41});
@@ -87,7 +93,33 @@ static void drawHome(Scene2D& s,bool padReady){
         if(activated==i) rect(s,710+i*62,1060,42,4,WHITE);
     }
 }
-int main(){
+
+static const char* keyRows[4]={"1234567890","QWERTYUIOP","ASDFGHJKL ","ZXCVBNM.-/"};
+static void drawKeyboard(Scene2D& s){
+    rect(s,120,260,1680,650,Color{12,20,32});
+    rect(s,120,260,1680,5,CYAN);
+    text(s,160,292,"ON SCREEN KEYBOARD",4,WHITE);
+    text(s,160,340,"SELECT A KEY WITH D PAD THEN PRESS X",2,MUTED);
+    for(int row=0;row<4;row++) for(int col=0;col<10;col++){
+        int id=row*10+col, x=160+col*158, y=390+row*86;
+        bool active=(keyFocus==id);
+        rect(s,x,y,140,64,active?Color{30,91,126}:PANEL2);
+        rect(s,x,y,140,active?5:2,active?CYAN:EDGE);
+        char label[2]={keyRows[row][col],0};
+        if(keyRows[row][col]==' ') label[0]='_';
+        text(s,x+58,y+22,label,3,WHITE);
+    }
+    const char* actions[4]={"BACKSPACE","SPACE","CLEAR","DONE"};
+    for(int i=0;i<4;i++){
+        int id=40+i,x=160+i*405,y=760;
+        bool active=(keyFocus==id);
+        rect(s,x,y,370,72,active?Color{30,91,126}:PANEL2);
+        rect(s,x,y,370,active?5:2,active?CYAN:EDGE);
+        text(s,x+18,y+25,actions[i],3,WHITE);
+    }
+    text(s,160,862,"O: CLOSE KEYBOARD",2,MUTED);
+}
+\nint main(){
     setvbuf(stdout,nullptr,_IONBF,0);
     Scene2D scene(1920,1080,4);
     if(!scene.Init(0xC000000,2)){for(;;)sceKernelUsleep(1000000);}
@@ -106,16 +138,36 @@ int main(){
             if(scePadReadState(pad,&data)==0 && data.connected){
                 uint32_t now=data.buttons;
                 uint32_t pressed=now & ~previous;
-                if(pressed & ORBIS_PAD_BUTTON_RIGHT) selected=(selected+1)%13;
-                if(pressed & ORBIS_PAD_BUTTON_LEFT) selected=(selected+12)%13;
-                if(pressed & ORBIS_PAD_BUTTON_DOWN) selected=(selected+5)%13;
-                if(pressed & ORBIS_PAD_BUTTON_UP) selected=(selected+8)%13;
-                if(pressed & ORBIS_PAD_BUTTON_CROSS) activated=selected;
-                if(pressed & ORBIS_PAD_BUTTON_CIRCLE){selected=3;activated=-1;}
+                if(keyboardOpen){
+                    if(pressed & ORBIS_PAD_BUTTON_RIGHT) keyFocus=(keyFocus+1)%44;
+                    if(pressed & ORBIS_PAD_BUTTON_LEFT) keyFocus=(keyFocus+43)%44;
+                    if(pressed & ORBIS_PAD_BUTTON_DOWN) keyFocus=(keyFocus<40)?((keyFocus+10<40)?keyFocus+10:40+(keyFocus%4)):keyFocus;
+                    if(pressed & ORBIS_PAD_BUTTON_UP) keyFocus=(keyFocus>=40)?(keyFocus-40+30):((keyFocus>=10)?keyFocus-10:keyFocus+30);
+                    if(pressed & ORBIS_PAD_BUTTON_CROSS){
+                        if(keyFocus<40){
+                            char ch=keyRows[keyFocus/10][keyFocus%10];
+                            if(ch!=' ' && addressLen<94){address[addressLen++]=ch;address[addressLen]=0;}
+                        }else if(keyFocus==40 && addressLen>0){address[--addressLen]=0;}
+                        else if(keyFocus==41 && addressLen<94){address[addressLen++]=' ';address[addressLen]=0;}
+                        else if(keyFocus==42){addressLen=0;address[0]=0;}
+                        else if(keyFocus==43){keyboardOpen=false;selected=3;}
+                    }
+                    if(pressed & ORBIS_PAD_BUTTON_CIRCLE) keyboardOpen=false;
+                }else{
+                    if(pressed & ORBIS_PAD_BUTTON_RIGHT) selected=(selected+1)%13;
+                    if(pressed & ORBIS_PAD_BUTTON_LEFT) selected=(selected+12)%13;
+                    if(pressed & ORBIS_PAD_BUTTON_DOWN) selected=(selected+5)%13;
+                    if(pressed & ORBIS_PAD_BUTTON_UP) selected=(selected+8)%13;
+                    if(pressed & ORBIS_PAD_BUTTON_CROSS){
+                        activated=selected;
+                        if(selected==3){keyboardOpen=true;keyFocus=0;}
+                    }
+                    if(pressed & ORBIS_PAD_BUTTON_CIRCLE){selected=3;activated=-1;}
+                }
                 previous=now;
             }
         }
-        drawHome(scene,padReady);
+        drawHome(scene,padReady);\n        if(keyboardOpen) drawKeyboard(scene);
         scene.SubmitFlip(frame); scene.FrameWait(frame); scene.FrameBufferSwap(); ++frame;
         sceKernelUsleep(16000);
     }
