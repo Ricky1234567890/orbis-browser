@@ -5,50 +5,87 @@
 #include <cstdlib>
 
 static const Color BG{13,18,29}, PANEL{24,34,50}, PANEL2{31,44,64};
-static const Color EDGE{48,68,92}, CYAN{65,190,245}, WHITE{230,238,247}, MUTED{112,135,160};
+static const Color EDGE{48,68,92}, CYAN{65,190,245}, WHITE{230,238,247}, MUTED{145,164,186};
 static int selected=3;
 static int activated=-1;
 
+struct Glyph { char c; uint8_t r[7]; };
+static const Glyph font[] = {
+ {' ',{0,0,0,0,0,0,0}}, {'A',{14,17,17,31,17,17,17}}, {'B',{30,17,17,30,17,17,30}},
+ {'C',{14,17,16,16,16,17,14}}, {'D',{30,17,17,17,17,17,30}}, {'E',{31,16,16,30,16,16,31}},
+ {'F',{31,16,16,30,16,16,16}}, {'G',{14,17,16,23,17,17,15}}, {'H',{17,17,17,31,17,17,17}},
+ {'I',{14,4,4,4,4,4,14}}, {'J',{7,2,2,2,18,18,12}}, {'K',{17,18,20,24,20,18,17}},
+ {'L',{16,16,16,16,16,16,31}}, {'M',{17,27,21,21,17,17,17}}, {'N',{17,25,21,19,17,17,17}},
+ {'O',{14,17,17,17,17,17,14}}, {'P',{30,17,17,30,16,16,16}}, {'Q',{14,17,17,17,21,18,13}},
+ {'R',{30,17,17,30,20,18,17}}, {'S',{15,16,16,14,1,1,30}}, {'T',{31,4,4,4,4,4,4}},
+ {'U',{17,17,17,17,17,17,14}}, {'V',{17,17,17,17,17,10,4}}, {'W',{17,17,17,21,21,21,10}},
+ {'X',{17,17,10,4,10,17,17}}, {'Y',{17,17,10,4,4,4,4}}, {'Z',{31,1,2,4,8,16,31}},
+ {'0',{14,17,19,21,25,17,14}}, {'1',{4,12,4,4,4,4,14}}, {'2',{14,17,1,2,4,8,31}},
+ {'3',{30,1,1,14,1,1,30}}, {'4',{2,6,10,18,31,2,2}}, {'5',{31,16,16,30,1,1,30}},
+ {'6',{14,16,16,30,17,17,14}}, {'7',{31,1,2,4,8,8,8}}, {'8',{14,17,17,14,17,17,14}},
+ {'9',{14,17,17,15,1,1,14}}, {':',{0,4,4,0,4,4,0}}, {'/',{1,2,2,4,8,8,16}},
+ {'.',{0,0,0,0,0,12,12}}, {'-',{0,0,0,31,0,0,0}}
+};
 static void rect(Scene2D& s,int x,int y,int w,int h,Color c){s.DrawRectangle(x,y,w,h,c);}
-static void button(Scene2D& s,int x,int y,int w,int h,int id) {
+static const Glyph* findGlyph(char c){
+    if(c>='a'&&c<='z') c=char(c-'a'+'A');
+    for(const auto& g:font) if(g.c==c) return &g;
+    return &font[0];
+}
+static void text(Scene2D& s,int x,int y,const char* value,int scale,Color color){
+    for(;*value;++value,x+=6*scale){
+        const Glyph* g=findGlyph(*value);
+        for(int row=0;row<7;row++) for(int col=0;col<5;col++)
+            if(g->r[row] & (1<<(4-col))) rect(s,x+col*scale,y+row*scale,scale,scale,color);
+    }
+}
+static void button(Scene2D& s,int x,int y,int w,int h,int id,const char* label){
     bool active=(selected==id);
     rect(s,x,y,w,h,active?Color{30,91,126}:PANEL2);
-    rect(s,x,y, w, active?5:3, active?CYAN:EDGE);
+    rect(s,x,y,w,active?5:3,active?CYAN:EDGE);
     if(active){rect(s,x-3,y-3,w+6,3,CYAN);rect(s,x-3,y+h,w+6,3,CYAN);}
+    int len=0; while(label[len]) ++len;
+    text(s,x+(w-len*18)/2,y+(h-21)/2,label,3,WHITE);
 }
-static void drawHome(Scene2D& s,bool padReady) {
+static void drawHome(Scene2D& s,bool padReady){
     s.FrameBufferFill(BG);
     rect(s,0,0,1920,92,Color{17,25,39}); rect(s,0,89,1920,3,EDGE);
     rect(s,52,28,38,38,CYAN); rect(s,61,37,20,20,BG);
-    rect(s,108,38,190,14,WHITE); rect(s,108,60,125,6,MUTED);
+    text(s,108,27,"ORBIS BROWSER",4,WHITE);
+    text(s,108,61,"HOME",2,MUTED);
 
-    button(s,52,118,58,54,0); button(s,120,118,58,54,1); button(s,188,118,58,54,2);
+    button(s,52,118,58,54,0,"B"); button(s,120,118,58,54,1,"L"); button(s,188,118,58,54,2,"R");
     rect(s,270,118,1325,54,selected==3?Color{36,61,82}:PANEL);
-    rect(s,292,143,14,14,CYAN); rect(s,324,140,720,9,MUTED);
-    button(s,1610,118,110,54,4); button(s,1734,118,134,54,5);
+    rect(s,292,143,14,14,CYAN); text(s,324,136,"ENTER URL OR SEARCH",3,MUTED);
+    button(s,1610,118,110,54,4,"BOOKMARKS"); button(s,1734,118,134,54,5,"MENU");
 
     rect(s,52,194,1816,48,Color{18,27,41});
-    for(int i=0;i<6;i++){int x=72+i*205;rect(s,x,208,20,20,i==0?CYAN:MUTED);rect(s,x+32,214,120+(i%2)*35,8,WHITE);}
+    const char* quick[]={"HOME","NEWS","VIDEO","GAMES","SEARCH","HELP"};
+    for(int i=0;i<6;i++){int x=72+i*300;text(s,x,211,quick[i],3,i==0?CYAN:MUTED);}
 
     rect(s,52,274,1816,260,PANEL); rect(s,52,274,8,260,CYAN);
-    rect(s,104,324,440,24,WHITE); rect(s,104,370,690,10,MUTED); rect(s,104,394,560,10,MUTED);
-    button(s,104,446,210,52,6); button(s,330,446,170,52,7);
+    text(s,104,320,"WELCOME TO ORBIS BROWSER",5,WHITE);
+    text(s,104,374,"A SIMPLE HOME SCREEN FOR YOUR PS4",3,MUTED);
+    text(s,104,406,"WEB ENGINE IS NOT CONNECTED YET",3,MUTED);
+    button(s,104,446,210,52,6,"GET STARTED"); button(s,330,446,170,52,7,"SETTINGS");
 
-    rect(s,52,568,1816,3,EDGE); rect(s,52,602,260,16,WHITE);
+    rect(s,52,568,1816,3,EDGE); text(s,52,602,"FAVORITES",4,WHITE);
+    const char* cards[]={"SEARCH","VIDEO","NEWS","GAMES","TOOLS"};
     for(int i=0;i<5;i++){
-        int x=52+i*366; button(s,x,646,340,210,8+i);
-        rect(s,x+22,670,52,52,Color{38,83,112}); rect(s,x+92,684,180,10,WHITE);
-        rect(s,x+92,708,125,7,MUTED); rect(s,x+22,754,290,5,EDGE); rect(s,x+22,778,230,5,EDGE);
+        int x=52+i*366; button(s,x,646,340,210,8+i,cards[i]);
+        rect(s,x+22,694,52,52,Color{38,83,112});
+        text(s,x+92,692,"OPEN",3,WHITE);
+        text(s,x+92,722,"FAVORITE",2,MUTED);
+        rect(s,x+22,778,290,5,EDGE);
     }
     rect(s,0,1018,1920,62,Color{17,25,39});
     rect(s,52,1044,12,12,padReady?Color{70,205,135}:Color{220,160,65});
-    rect(s,80,1047,300,7,MUTED);
-    // Thirteen focus markers make D-pad movement visible even without text.
+    text(s,80,1038,padReady?"CONTROLLER READY":"CONTROLLER NOT READY",2,MUTED);
+    text(s,620,1038,"FOCUS",2,MUTED);
     for(int i=0;i<13;i++){
-        rect(s,500+i*62,1038,42,18,selected==i?CYAN:EDGE);
-        if(activated==i) rect(s,500+i*62,1060,42,4,WHITE);
+        rect(s,710+i*62,1038,42,18,selected==i?CYAN:EDGE);
+        if(activated==i) rect(s,710+i*62,1060,42,4,WHITE);
     }
-    rect(s,1740,1047,128,7,MUTED);
 }
 int main(){
     setvbuf(stdout,nullptr,_IONBF,0);
@@ -74,7 +111,7 @@ int main(){
                 if(pressed & ORBIS_PAD_BUTTON_DOWN) selected=(selected+5)%13;
                 if(pressed & ORBIS_PAD_BUTTON_UP) selected=(selected+8)%13;
                 if(pressed & ORBIS_PAD_BUTTON_CROSS) activated=selected;
-                if(pressed & ORBIS_PAD_BUTTON_CIRCLE) {selected=3;activated=-1;}
+                if(pressed & ORBIS_PAD_BUTTON_CIRCLE){selected=3;activated=-1;}
                 previous=now;
             }
         }
