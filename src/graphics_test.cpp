@@ -64,7 +64,7 @@ int main(){
     for(;;){
         if(padReady){
             OrbisPadData data{};
-            if(scePadReadState(pad,&data)>0 && data.connected){
+            if(scePadReadState(pad,&data)==0 && data.connected){
                 uint32_t now=data.buttons;
                 uint32_t pressed=now & ~previous;
                 if(pressed & ORBIS_PAD_BUTTON_RIGHT) selected=(selected+1)%13;
