@@ -10,6 +10,7 @@ INTDIR := workspace/x64/Debug
 ELF := $(INTDIR)/orbis-browser.elf
 CPPFILES := $(wildcard src/*.cpp)
 OBJS := $(patsubst src/%.cpp,$(INTDIR)/%.o,$(CPPFILES))
+MODULES := $(wildcard sce_module/*)
 
 CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -isystem $(TOOLCHAIN)/include/c++/v1
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
@@ -54,13 +55,7 @@ sce_sys/icon0.png:
 sce_sys/about/right.sprx:
 	@test -s $@ || (echo 'Missing sce_sys/about/right.sprx from the OpenOrbis SDK.' && exit 1)
 
-sce_module/libc.prx:
-	@test -s $@ || (echo 'Missing sce_module/libc.prx from the OpenOrbis SDK.' && exit 1)
-
-sce_module/libSceFios2.prx:
-	@test -s $@ || (echo 'Missing sce_module/libSceFios2.prx from the OpenOrbis SDK.' && exit 1)
-
-pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx
+pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES)
 	"$(OO_TOOLS)/create-gp4" -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
