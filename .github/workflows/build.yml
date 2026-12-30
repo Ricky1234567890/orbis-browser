@@ -49,6 +49,9 @@ jobs:
           file sce_sys/icon0.png
           test -s sce_sys/icon0.png
 
+      - name: Clean previous build outputs
+        run: make clean
+
       - name: Compile with the official OpenOrbis toolchain container
         run: |
           docker pull openorbisofficial/toolchain:latest
@@ -57,6 +60,21 @@ jobs:
             -w /workspace \
             openorbisofficial/toolchain:latest \
             bash -lc 'make build-elf CPPFILES=src/boot_test.cpp LIBS="-lc -lkernel -lc++" OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK && cp -a /lib/OpenOrbisSDK /workspace/.oo-sdk && chown -R --reference=/workspace /workspace/workspace /workspace/.oo-sdk'
+
+      - name: Stage official OpenOrbis package support files
+        run: |
+          set -euo pipefail
+          mkdir -p sce_sys/about sce_module
+          RIGHT_FILE="$(find .oo-sdk -type f -path '*/sce_sys/about/right.sprx' -print -quit)"
+          LIBC_FILE="$(find .oo-sdk -type f -path '*/bin/data/modules/libc.prx' -print -quit)"
+          FIOS_FILE="$(find .oo-sdk -type f -path '*/bin/data/modules/libSceFios2.prx' -print -quit)"
+          test -n "$RIGHT_FILE" && test -s "$RIGHT_FILE"
+          test -n "$LIBC_FILE" && test -s "$LIBC_FILE"
+          test -n "$FIOS_FILE" && test -s "$FIOS_FILE"
+          install -m 644 "$RIGHT_FILE" sce_sys/about/right.sprx
+          install -m 644 "$LIBC_FILE" sce_module/libc.prx
+          install -m 644 "$FIOS_FILE" sce_module/libSceFios2.prx
+          file sce_sys/about/right.sprx sce_module/*.prx
 
       - name: Package on GitHub runner
         env:
