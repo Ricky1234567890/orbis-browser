@@ -51,7 +51,16 @@ sce_sys/param.sfo: Makefile
 sce_sys/icon0.png:
 	@test -s $@ || (echo 'Missing sce_sys/icon0.png; GitHub Actions must generate it before packaging.' && exit 1)
 
-pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
+sce_sys/about/right.sprx:
+	@test -s $@ || (echo 'Missing sce_sys/about/right.sprx from the OpenOrbis SDK.' && exit 1)
+
+sce_module/libc.prx:
+	@test -s $@ || (echo 'Missing sce_module/libc.prx from the OpenOrbis SDK.' && exit 1)
+
+sce_module/libSceFios2.prx:
+	@test -s $@ || (echo 'Missing sce_module/libSceFios2.prx from the OpenOrbis SDK.' && exit 1)
+
+pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx
 	"$(OO_TOOLS)/create-gp4" -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4
