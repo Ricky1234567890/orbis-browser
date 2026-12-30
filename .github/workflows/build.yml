@@ -59,7 +59,7 @@ jobs:
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
             openorbisofficial/toolchain:latest \
-            bash -lc 'make build-elf CPPFILES='src/graphics_test.cpp src/graphics.cpp' LIBS="-lc -lkernel -lc++ -lSceVideoOut" OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK && cp -a /lib/OpenOrbisSDK /workspace/.oo-sdk && chown -R --reference=/workspace /workspace/workspace /workspace/.oo-sdk'
+            bash -lc "make build-elf CPPFILES='src/graphics_test.cpp src/graphics.cpp' LIBS='-lc -lkernel -lc++ -lSceVideoOut' OO_PS4_TOOLCHAIN=/lib/OpenOrbisSDK && cp -a /lib/OpenOrbisSDK /workspace/.oo-sdk && chown -R --reference=/workspace /workspace/workspace /workspace/.oo-sdk"
 
       - name: Stage official OpenOrbis package support files
         run: |
